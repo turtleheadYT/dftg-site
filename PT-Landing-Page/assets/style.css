@@ -498,7 +498,7 @@ body {
   .nav::after {
     height:2px;
     border-radius:999px;
-    background:linear-gradient(90deg,rgba(255,255,255,.58),#fff 48%,rgba(255,255,255,.72));
+    background:#fff;
     box-shadow:0 0 7px rgba(255,255,255,.24),0 0 16px rgba(255,255,255,.16);
     will-change:transform,width;
     transition:
