@@ -228,3 +228,120 @@ h1{font-size:clamp(48px,11vw,70px)}.hero-copy{font-size:18px}
   .nav a { min-width:clamp(54px,6vw,68px); padding:12px 7px; font-size:11px; }
   .topbar-cta { display:none; }
 }
+
+
+/* Explicit visibility and placement for the studio homepage */
+@media (min-width:761px) {
+  .topbar {
+    display:grid !important;
+    grid-template-columns:minmax(180px,1fr) auto minmax(180px,1fr) !important;
+    align-items:center !important;
+    gap:16px !important;
+  }
+  .brand {
+    display:inline-flex !important;
+    visibility:visible !important;
+    opacity:1 !important;
+    justify-self:start !important;
+    position:relative !important;
+    z-index:25 !important;
+    color:#f4f2ed !important;
+  }
+  .brand-logo { display:block !important; visibility:visible !important; opacity:1 !important; }
+  .nav {
+    position:relative !important;
+    inset:auto !important;
+    transform:none !important;
+    justify-self:center !important;
+    margin:0 !important;
+    z-index:25 !important;
+    display:flex !important;
+    visibility:visible !important;
+    opacity:1 !important;
+    white-space:nowrap !important;
+  }
+  .topbar-cta {
+    justify-self:end !important;
+    position:relative !important;
+    z-index:25 !important;
+    white-space:nowrap !important;
+  }
+  .hero {
+    display:block !important;
+    position:relative !important;
+    min-height:760px !important;
+    height:max(760px,100svh) !important;
+    isolation:isolate !important;
+  }
+  .hero::before,.hero::after {
+    position:absolute !important;
+    z-index:0 !important;
+    pointer-events:none !important;
+  }
+  .hero-content {
+    display:block !important;
+    position:absolute !important;
+    top:clamp(165px,21vh,235px) !important;
+    left:7.7vw !important;
+    width:min(650px,55vw) !important;
+    max-width:650px !important;
+    margin:0 !important;
+    z-index:10 !important;
+    visibility:visible !important;
+    opacity:1 !important;
+    color:#f4f2ed !important;
+  }
+  .hero-content .eyebrow,
+  .hero-content h1,
+  .hero-content .hero-copy,
+  .hero-content .hero-actions,
+  .hero-content .hero-actions a {
+    display:flex;
+    visibility:visible !important;
+    opacity:1 !important;
+  }
+  .hero-content h1 {
+    display:block !important;
+    color:#f4f2ed !important;
+  }
+  .hero-content .hero-copy {
+    display:block !important;
+    color:rgba(245,245,248,.86) !important;
+  }
+  .hero-content .hero-actions {
+    display:flex !important;
+    flex-wrap:wrap !important;
+    gap:18px !important;
+  }
+  .feature-cards {
+    display:grid !important;
+    position:absolute !important;
+    left:6.7vw !important;
+    right:6.7vw !important;
+    bottom:65px !important;
+    grid-template-columns:repeat(3,minmax(0,1fr)) !important;
+    gap:2.2vw !important;
+    margin:0 !important;
+    z-index:10 !important;
+    visibility:visible !important;
+    opacity:1 !important;
+  }
+  .feature-card {
+    display:block !important;
+    position:relative !important;
+    min-width:0 !important;
+    visibility:visible !important;
+    opacity:1 !important;
+    color:#f4f2ed !important;
+  }
+  .feature-card h2 { display:block !important; color:#fff !important; }
+  .feature-card p { display:block !important; color:rgba(245,245,248,.82) !important; }
+}
+@media (min-width:761px) and (max-width:1050px) {
+  .topbar { grid-template-columns:minmax(145px,1fr) auto !important; }
+  .nav { justify-self:end !important; }
+  .topbar-cta { display:none !important; }
+  .nav a { min-width:58px !important; padding-left:7px !important; padding-right:7px !important; font-size:11px !important; }
+  .hero-content { width:min(590px,65vw) !important; }
+  .feature-card { padding:18px 18px !important; }
+}
