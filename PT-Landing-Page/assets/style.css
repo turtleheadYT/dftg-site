@@ -345,3 +345,12 @@ h1{font-size:clamp(48px,11vw,70px)}.hero-copy{font-size:18px}
   .hero-content { width:min(590px,65vw) !important; }
   .feature-card { padding:18px 18px !important; }
 }
+
+
+/* Lock the page in place: disable user scrolling */
+html,
+body {
+  height: 100%;
+  overflow: hidden !important;
+  overscroll-behavior: none;
+}
