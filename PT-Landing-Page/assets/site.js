@@ -87,9 +87,9 @@
       return img;
     };
 
-    const backgroundLayer = makePlane("parallax-background", "IMG_2776.png");
-    const blackHoleLayer = makePlane("parallax-black-hole", "IMG_2775.png");
-    const planetLayer = makePlane("parallax-planet", "IMG_2774.png");
+    const backgroundLayer = makePlane("parallax-background", "background.png");
+    const blackHoleLayer = makePlane("parallax-black-hole", "Blackhole.png");
+    const planetLayer = makePlane("parallax-planet", "planet.png");
     hero.prepend(backgroundLayer, blackHoleLayer, planetLayer);
 
     let frame = 0;
