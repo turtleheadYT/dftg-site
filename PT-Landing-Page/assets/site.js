@@ -73,19 +73,23 @@
   const initialId = window.location.hash.slice(1) || "home";
   showSection(initialId, false);
 
-  // Layered space parallax: distant stars, mid-distance black hole, nearby planet.
+  // True three-image parallax: clean background plate, transparent black hole, transparent planet.
   const hero = document.querySelector(".hero");
   const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
   if (hero && !motionPreference.matches) {
-    const backgroundLayer = document.createElement("div");
-    const blackHoleLayer = document.createElement("div");
-    const planetLayer = document.createElement("div");
-    backgroundLayer.className = "parallax-layer parallax-background";
-    blackHoleLayer.className = "parallax-layer parallax-black-hole";
-    planetLayer.className = "parallax-layer parallax-planet";
-    backgroundLayer.setAttribute("aria-hidden", "true");
-    blackHoleLayer.setAttribute("aria-hidden", "true");
-    planetLayer.setAttribute("aria-hidden", "true");
+    const makePlane = (className, source, alt = "") => {
+      const img = document.createElement("img");
+      img.className = `parallax-plane ${className}`;
+      img.src = `./assets/images/${source}`;
+      img.alt = alt;
+      img.setAttribute("aria-hidden", "true");
+      img.draggable = false;
+      return img;
+    };
+
+    const backgroundLayer = makePlane("parallax-background", "IMG_2776.png");
+    const blackHoleLayer = makePlane("parallax-black-hole", "IMG_2775.png");
+    const planetLayer = makePlane("parallax-planet", "IMG_2774.png");
     hero.prepend(backgroundLayer, blackHoleLayer, planetLayer);
 
     let frame = 0;
@@ -93,12 +97,9 @@
     let pointerY = 0;
     const updateParallax = () => {
       frame = 0;
-      hero.style.setProperty("--background-x", `${pointerX * -7}px`);
-      hero.style.setProperty("--background-y", `${pointerY * -5}px`);
-      hero.style.setProperty("--black-hole-x", `${pointerX * -19}px`);
-      hero.style.setProperty("--black-hole-y", `${pointerY * -13}px`);
-      hero.style.setProperty("--planet-x", `${pointerX * -34}px`);
-      hero.style.setProperty("--planet-y", `${pointerY * -23}px`);
+      backgroundLayer.style.transform = `translate3d(${pointerX * -5}px,${pointerY * -4}px,0) scale(1.04)`;
+      blackHoleLayer.style.transform = `translate3d(${pointerX * -17}px,${pointerY * -12}px,0) scale(1.06)`;
+      planetLayer.style.transform = `translate3d(${pointerX * -30}px,${pointerY * -21}px,0) scale(1.08)`;
     };
     const queueParallax = () => {
       if (!frame) frame = requestAnimationFrame(updateParallax);
@@ -108,12 +109,12 @@
       pointerX = ((event.clientX - bounds.left) / bounds.width - 0.5) * 2;
       pointerY = ((event.clientY - bounds.top) / bounds.height - 0.5) * 2;
       queueParallax();
-    });
+    }, { passive: true });
     hero.addEventListener("pointerleave", () => {
       pointerX = 0;
       pointerY = 0;
       queueParallax();
-    });
+    }, { passive: true });
   }
 
   const year = document.querySelector("#year");
