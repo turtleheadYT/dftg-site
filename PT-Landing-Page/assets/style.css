@@ -733,3 +733,53 @@ body::-webkit-scrollbar,
 
 /* Keep each copied artwork plane registered to the original hero image. */
 .parallax-layer { inset:0; }
+
+
+/* Corrected parallax: remove the source objects from the distant plate,
+   then render each object once on its own moving plane. */
+.hero::before {
+  background:
+    linear-gradient(90deg,rgba(3,4,7,.78),rgba(3,4,7,.42) 39%,rgba(3,4,7,.04) 78%),
+    linear-gradient(0deg,rgba(3,4,7,.32),transparent 38%) !important;
+  opacity:1 !important;
+}
+.parallax-background {
+  background-image:url("./images/hero-background.png");
+  background-size:cover;
+  background-position:center;
+  /* Full image minus generous cut-outs for the two foreground objects. */
+  -webkit-mask-image:
+    linear-gradient(#000 0 0),
+    radial-gradient(ellipse 39% 39% at 78% 43%,#000 0 98%,transparent 100%),
+    radial-gradient(ellipse 40% 45% at 13% 100%,#000 0 98%,transparent 100%);
+  -webkit-mask-composite: source-out, source-out;
+  mask-image:
+    linear-gradient(#000 0 0),
+    radial-gradient(ellipse 39% 39% at 78% 43%,#000 0 98%,transparent 100%),
+    radial-gradient(ellipse 40% 45% at 13% 100%,#000 0 98%,transparent 100%);
+  mask-composite: subtract, subtract;
+  transform:translate3d(var(--background-x),var(--background-y),0) scale(1.075) !important;
+}
+.parallax-black-hole {
+  background-position:center;
+  clip-path:none !important;
+  -webkit-mask-image:radial-gradient(ellipse 34% 27% at 78% 43%,#000 68%,transparent 100%) !important;
+  mask-image:radial-gradient(ellipse 34% 27% at 78% 43%,#000 68%,transparent 100%) !important;
+  transform:translate3d(var(--black-hole-x),var(--black-hole-y),0) scale(1.075) !important;
+}
+.parallax-planet {
+  background-position:center;
+  clip-path:none !important;
+  -webkit-mask-image:radial-gradient(ellipse 34% 37% at 13% 100%,#000 70%,transparent 100%) !important;
+  mask-image:radial-gradient(ellipse 34% 37% at 13% 100%,#000 70%,transparent 100%) !important;
+  transform:translate3d(var(--planet-x),var(--planet-y),0) scale(1.075) !important;
+}
+.parallax-layer { inset:0 !important; transition:transform .12s ease-out !important; }
+@media(max-width:760px) {
+  .parallax-background {
+    background-position:62% center;
+    -webkit-mask-image:none;
+    mask-image:none;
+  }
+  .parallax-black-hole,.parallax-planet { display:none !important; }
+}
