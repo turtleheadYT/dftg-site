@@ -820,3 +820,14 @@ body::-webkit-scrollbar,
 @media(prefers-reduced-motion:reduce) {
   .hero .parallax-plane { transform:none !important; }
 }
+
+
+/* Use the single prepared background image; no parallax layers or pointer movement. */
+.hero::before {
+  background:
+    linear-gradient(90deg,rgba(3,4,7,.78),rgba(3,4,7,.42) 39%,rgba(3,4,7,.04) 78%),
+    linear-gradient(0deg,rgba(3,4,7,.32),transparent 38%),
+    url("./images/background.png") center center / cover no-repeat !important;
+  transform:none !important;
+  transition:none !important;
+}
