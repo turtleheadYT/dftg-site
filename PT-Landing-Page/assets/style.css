@@ -462,3 +462,29 @@ body {
   .topbar, .nav a { animation: none !important; }
   .nav a { transition: none !important; }
 }
+
+
+/* One shared underline glides beneath the selected navigation label */
+@media (min-width:761px) and (prefers-reduced-motion: no-preference) {
+  .nav a::after,
+  .nav a.active::after {
+    display:none !important;
+  }
+  .nav::after {
+    content:"";
+    position:absolute;
+    left:0;
+    bottom:5px;
+    width:var(--underline-width, 34px);
+    height:2px;
+    border-radius:2px;
+    background:rgba(255,255,255,.95);
+    transform:translateX(var(--underline-x, 30px));
+    transition:transform .48s cubic-bezier(.22,.8,.25,1), width .35s ease;
+    box-shadow:0 0 10px rgba(255,255,255,.22);
+    pointer-events:none;
+  }
+}
+@media (max-width:760px) {
+  .nav::after { display:none; }
+}
