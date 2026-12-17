@@ -673,3 +673,59 @@ body::-webkit-scrollbar,
     transition:none !important;
   }
 }
+
+
+/* Three depth planes for the space-scene parallax */
+.hero {
+  --background-x:0px;
+  --background-y:0px;
+  --black-hole-x:0px;
+  --black-hole-y:0px;
+  --planet-x:0px;
+  --planet-y:0px;
+}
+.hero::before {
+  transform:translate3d(var(--background-x),var(--background-y),0) scale(1.075) !important;
+}
+.parallax-layer {
+  position:absolute;
+  inset:-4%;
+  z-index:1;
+  pointer-events:none;
+  background-image:url("./images/hero-background.png");
+  background-repeat:no-repeat;
+  background-size:cover;
+  background-position:center;
+  will-change:transform;
+  transition:transform .24s cubic-bezier(.2,.7,.25,1);
+}
+.parallax-black-hole {
+  transform:translate3d(var(--black-hole-x),var(--black-hole-y),0) scale(1.075);
+  clip-path:ellipse(39% 31% at 78% 43%);
+  -webkit-mask-image:radial-gradient(ellipse 42% 35% at 78% 43%,#000 58%,transparent 100%);
+  mask-image:radial-gradient(ellipse 42% 35% at 78% 43%,#000 58%,transparent 100%);
+}
+.parallax-planet {
+  transform:translate3d(var(--planet-x),var(--planet-y),0) scale(1.075);
+  clip-path:ellipse(37% 43% at 13% 104%);
+  -webkit-mask-image:radial-gradient(ellipse 40% 47% at 13% 104%,#000 60%,transparent 100%);
+  mask-image:radial-gradient(ellipse 40% 47% at 13% 104%,#000 60%,transparent 100%);
+}
+.hero-content,.feature-cards,.scroll-cue { position:relative; z-index:3; }
+@media(max-width:760px) {
+  .parallax-layer { background-position:62% center; }
+  .parallax-black-hole {
+    clip-path:ellipse(49% 27% at 80% 43%);
+    -webkit-mask-image:radial-gradient(ellipse 53% 31% at 80% 43%,#000 58%,transparent 100%);
+    mask-image:radial-gradient(ellipse 53% 31% at 80% 43%,#000 58%,transparent 100%);
+  }
+  .parallax-planet {
+    clip-path:ellipse(45% 39% at 9% 105%);
+    -webkit-mask-image:radial-gradient(ellipse 49% 43% at 9% 105%,#000 60%,transparent 100%);
+    mask-image:radial-gradient(ellipse 49% 43% at 9% 105%,#000 60%,transparent 100%);
+  }
+}
+@media(prefers-reduced-motion:reduce) {
+  .parallax-layer { display:none !important; }
+  .hero::before { transform:scale(1.04) !important; }
+}
