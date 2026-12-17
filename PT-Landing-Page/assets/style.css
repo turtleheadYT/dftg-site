@@ -729,3 +729,7 @@ body::-webkit-scrollbar,
   .parallax-layer { display:none !important; }
   .hero::before { transform:scale(1.04) !important; }
 }
+
+
+/* Keep each copied artwork plane registered to the original hero image. */
+.parallax-layer { inset:0; }
