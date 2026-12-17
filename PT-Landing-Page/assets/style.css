@@ -650,3 +650,26 @@ body::-webkit-scrollbar,
     transition:opacity .35s ease, visibility 0s !important;
   }
 }
+
+
+/* Subtle space-scene parallax */
+.hero {
+  --parallax-x:0px;
+  --parallax-y:0px;
+  overflow:hidden;
+}
+.hero::before {
+  transform:translate3d(var(--parallax-x),var(--parallax-y),0) scale(1.075) !important;
+  transform-origin:center;
+  transition:transform .18s ease-out;
+  will-change:transform;
+}
+.hero::after {
+  transition:opacity .5s ease;
+}
+@media (prefers-reduced-motion:reduce) {
+  .hero::before {
+    transform:scale(1.04) !important;
+    transition:none !important;
+  }
+}
