@@ -73,6 +73,31 @@
   const initialId = window.location.hash.slice(1) || "home";
   showSection(initialId, false);
 
+  // Let the space artwork drift gently against the stationary page content.
+  const hero = document.querySelector(".hero");
+  const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
+  if (hero && !motionPreference.matches) {
+    let frame = 0;
+    let pointerX = 0;
+    let pointerY = 0;
+    const updateParallax = () => {
+      frame = 0;
+      hero.style.setProperty("--parallax-x", `${pointerX * -13}px`);
+      hero.style.setProperty("--parallax-y", `${pointerY * -9}px`);
+    };
+    hero.addEventListener("pointermove", event => {
+      const bounds = hero.getBoundingClientRect();
+      pointerX = ((event.clientX - bounds.left) / bounds.width - 0.5) * 2;
+      pointerY = ((event.clientY - bounds.top) / bounds.height - 0.5) * 2;
+      if (!frame) frame = requestAnimationFrame(updateParallax);
+    });
+    hero.addEventListener("pointerleave", () => {
+      pointerX = 0;
+      pointerY = 0;
+      if (!frame) frame = requestAnimationFrame(updateParallax);
+    });
+  }
+
   const year = document.querySelector("#year");
   if (year) year.textContent = new Date().getFullYear();
 })();
