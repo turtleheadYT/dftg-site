@@ -406,3 +406,59 @@ body {
   scroll-snap-type:y mandatory;
   height:100svh;
 }
+
+
+/* Animated navigation: soft entrance, staggered links, and a sliding underline */
+@media (prefers-reduced-motion: no-preference) {
+  .topbar {
+    animation: header-arrive .85s cubic-bezier(.2,.75,.25,1) both;
+  }
+  .nav a {
+    position: relative;
+    transition: color .25s ease, transform .25s ease;
+    animation: nav-link-arrive .65s cubic-bezier(.2,.75,.25,1) both;
+  }
+  .nav a:nth-child(1) { animation-delay: .12s; }
+  .nav a:nth-child(2) { animation-delay: .19s; }
+  .nav a:nth-child(3) { animation-delay: .26s; }
+  .nav a:nth-child(4) { animation-delay: .33s; }
+  .nav a:hover {
+    color: #fff;
+    transform: translateY(-2px);
+  }
+  .nav a::after {
+    content: "";
+    position: absolute;
+    left: 25%;
+    right: 25%;
+    bottom: 5px;
+    width: auto;
+    height: 2px;
+    border-radius: 2px;
+    background: rgba(255,255,255,.9);
+    transform: scaleX(0);
+    transform-origin: center;
+    transition: transform .28s cubic-bezier(.2,.75,.25,1);
+  }
+  .nav a:hover::after,
+  .nav a.active::after {
+    transform: scaleX(1);
+  }
+  .nav a.active::after {
+    left: 30%;
+    right: 30%;
+    width: auto;
+  }
+}
+@keyframes header-arrive {
+  from { opacity: 0; transform: translateY(-18px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes nav-link-arrive {
+  from { opacity: 0; transform: translateY(-7px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .topbar, .nav a { animation: none !important; }
+  .nav a { transition: none !important; }
+}
