@@ -169,3 +169,27 @@ h1{font-size:clamp(48px,11vw,70px)}.hero-copy{font-size:18px}
   .nav{left:auto;right:4vw;transform:translateY(-50%)}
   .hero{padding-top:145px}
 }
+
+
+/* Wider laptop breakpoint: reserve room for the brand and floating navigation */
+@media (min-width:761px) and (max-width:1250px){
+  .topbar{padding-left:3vw;padding-right:3vw}
+  .brand{gap:8px;font-size:13px;letter-spacing:.035em}
+  .brand-logo{width:38px;height:38px}
+  .topbar-cta{display:none}
+  .nav{left:auto;right:3vw;transform:translateY(-50%);gap:0;padding:0 8px}
+  .nav a{min-width:clamp(62px,7.2vw,88px);padding:13px 8px;font-size:12px}
+}
+/* Keep the hero copy and cards visible above the artwork at every desktop size */
+.hero{position:relative;isolation:isolate}
+.hero::before{z-index:0}
+.hero::after{z-index:0;pointer-events:none}
+.hero-content{position:relative;z-index:2;display:block;visibility:visible;opacity:1;color:#f4f2ed}
+.hero-content .eyebrow,.hero-content h1,.hero-content .hero-copy,.hero-content .hero-actions{visibility:visible;opacity:1}
+.feature-cards{position:absolute;z-index:2;visibility:visible;opacity:1}
+.scroll-cue{z-index:3}
+@media(max-width:760px){
+  .hero{display:block}
+  .hero-content{margin-top:40px}
+  .feature-cards{position:relative}
+}
