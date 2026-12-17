@@ -6,6 +6,15 @@
     .map(link => document.querySelector(link.getAttribute("href")))
     .filter(Boolean);
 
+  const moveUnderline = () => {
+    const activeLink = links.find(link => link.classList.contains("active"));
+    if (!activeLink || !nav) return;
+    const width = activeLink.offsetWidth * 0.4;
+    const left = activeLink.offsetLeft + activeLink.offsetWidth * 0.3;
+    nav.style.setProperty("--underline-x", `${left}px`);
+    nav.style.setProperty("--underline-width", `${width}px`);
+  };
+
   const setActiveLink = (id) => {
     links.forEach(link => {
       const active = link.getAttribute("href") === `#${id}`;
@@ -13,6 +22,7 @@
       if (active) link.setAttribute("aria-current", "page");
       else link.removeAttribute("aria-current");
     });
+    requestAnimationFrame(moveUnderline);
   };
 
   if (toggle && nav) {
@@ -46,6 +56,8 @@
 
     sections.forEach(section => observer.observe(section));
   }
+
+  window.addEventListener("resize", moveUnderline);
 
   const initialId = window.location.hash.slice(1) || "home";
   setActiveLink(initialId);
