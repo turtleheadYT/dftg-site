@@ -709,12 +709,6 @@ body {
     transform-origin: left center;
     animation: none !important;
   }
-  .hero-content {
-    transform: translateZ(80px) rotateY(-10deg) !important;
-    transform-origin: center center !important;
-    transform-style: flat !important;
-    backface-visibility: visible;
-  }
 }
 @media (max-width: 760px) {
   .site-shell {
@@ -726,11 +720,5 @@ body {
     transform: rotateY(-4deg) !important;
     transform-origin: left center;
     animation: none !important;
-  }
-  .hero-content {
-    transform: translateZ(30px) rotateY(-4deg) !important;
-    transform-origin: center center !important;
-    transform-style: flat !important;
-    backface-visibility: visible;
   }
 }
