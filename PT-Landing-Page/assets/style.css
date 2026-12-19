@@ -661,3 +661,34 @@ body::-webkit-scrollbar,
   transform:none !important;
   transition:none !important;
 }
+
+
+/* One continuous space background shared by every full-screen section. */
+html,
+body {
+  background: #050609;
+}
+body {
+  background-image:
+    linear-gradient(rgba(3,4,7,.48), rgba(3,4,7,.58)),
+    url("./images/background.png");
+  background-position: center center;
+  background-size: cover;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+}
+.site-shell,
+.site-shell > main,
+.site-shell > main > section {
+  background-color: transparent;
+}
+.site-shell > main > .about-section,
+.site-shell > main > .projects-section,
+.site-shell > main > .contact-section {
+  background: linear-gradient(110deg, rgba(5,7,11,.38), rgba(5,7,11,.2));
+}
+.site-shell > main > .hero::before {
+  background:
+    linear-gradient(90deg,rgba(3,4,7,.72),rgba(3,4,7,.34) 39%,rgba(3,4,7,.04) 78%),
+    linear-gradient(0deg,rgba(3,4,7,.28),transparent 38%) !important;
+}
