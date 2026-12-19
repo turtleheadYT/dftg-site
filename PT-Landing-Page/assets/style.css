@@ -694,17 +694,17 @@ body {
 }
 
 
-/* Gentle perspective motion follows the mouse across the interface. */
+/* Shared diagonal perspective: left side feels closer, right side recedes. */
 @media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
   .pt-float {
     transform:
-      perspective(1100px)
+      perspective(1400px)
       rotateX(var(--pt-rotate-x, 0deg))
-      rotateY(var(--pt-rotate-y, 0deg))
+      rotateY(calc(9deg + var(--pt-rotate-y, 0deg)))
       translate3d(var(--pt-shift-x, 0px), var(--pt-shift-y, 0px), 0);
     transform-style:preserve-3d;
     backface-visibility:hidden;
-    transition:transform .28s cubic-bezier(.2,.7,.2,1);
+    transition:transform .32s cubic-bezier(.2,.7,.2,1);
     will-change:transform;
   }
   .feature-card,
@@ -716,7 +716,7 @@ body {
   }
   .feature-card {
     transition:
-      transform .32s cubic-bezier(.2,.7,.2,1),
+      transform .36s cubic-bezier(.2,.7,.2,1),
       border-color .25s ease,
       box-shadow .25s ease;
   }
