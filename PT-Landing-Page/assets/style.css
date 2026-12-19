@@ -692,3 +692,35 @@ body {
     linear-gradient(90deg,rgba(3,4,7,.72),rgba(3,4,7,.34) 39%,rgba(3,4,7,.04) 78%),
     linear-gradient(0deg,rgba(3,4,7,.28),transparent 38%) !important;
 }
+
+
+/* Gentle perspective motion follows the mouse across the interface. */
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+  .pt-float {
+    transform:
+      perspective(1100px)
+      rotateX(var(--pt-rotate-x, 0deg))
+      rotateY(var(--pt-rotate-y, 0deg))
+      translate3d(var(--pt-shift-x, 0px), var(--pt-shift-y, 0px), 0);
+    transform-style:preserve-3d;
+    backface-visibility:hidden;
+    transition:transform .28s cubic-bezier(.2,.7,.2,1);
+    will-change:transform;
+  }
+  .feature-card,
+  .primary-button,
+  .secondary-button,
+  .topbar-cta,
+  .project-card {
+    transform-origin:center;
+  }
+  .feature-card {
+    transition:
+      transform .32s cubic-bezier(.2,.7,.2,1),
+      border-color .25s ease,
+      box-shadow .25s ease;
+  }
+}
+@media (prefers-reduced-motion:reduce) {
+  .pt-float { transform:none !important; }
+}
