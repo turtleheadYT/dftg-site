@@ -75,4 +75,58 @@
 
   const year = document.querySelector("#year");
   if (year) year.textContent = new Date().getFullYear();
+
+  // Subtle 3D pointer response for the interface and interactive surfaces.
+  const floatingElements = [
+    ...document.querySelectorAll(
+      ".nav, .topbar-cta, .hero-content, .feature-card, .primary-button, .secondary-button, .project-card, .email-link"
+    )
+  ];
+
+  const canTilt = window.matchMedia(
+    "(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)"
+  ).matches;
+
+  if (canTilt && floatingElements.length) {
+    let pointerX = 0;
+    let pointerY = 0;
+    let framePending = false;
+
+    floatingElements.forEach(element => element.classList.add("pt-float"));
+
+    const updateFloat = () => {
+      const x = (pointerX / window.innerWidth - 0.5) * 2;
+      const y = (pointerY / window.innerHeight - 0.5) * 2;
+
+      floatingElements.forEach((element, index) => {
+        const strength = element.matches(".hero-content, .project-card") ? 3.2 : 5;
+        const depth = (index % 3) + 1;
+        element.style.setProperty("--pt-rotate-x", `${-y * strength}deg`);
+        element.style.setProperty("--pt-rotate-y", `${x * strength}deg`);
+        element.style.setProperty("--pt-shift-x", `${x * depth * 1.15}px`);
+        element.style.setProperty("--pt-shift-y", `${y * depth * 1.15}px`);
+      });
+
+      framePending = false;
+    };
+
+    document.addEventListener("pointermove", event => {
+      pointerX = event.clientX;
+      pointerY = event.clientY;
+      if (!framePending) {
+        framePending = true;
+        requestAnimationFrame(updateFloat);
+      }
+    }, { passive: true });
+
+    document.addEventListener("pointerleave", () => {
+      floatingElements.forEach(element => {
+        element.style.setProperty("--pt-rotate-x", "0deg");
+        element.style.setProperty("--pt-rotate-y", "0deg");
+        element.style.setProperty("--pt-shift-x", "0px");
+        element.style.setProperty("--pt-shift-y", "0px");
+      });
+    });
+  }
+
 })();
