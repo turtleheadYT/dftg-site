@@ -694,36 +694,28 @@ body {
 }
 
 
-/* Tilt the entire website as one continuous canvas, not individual UI elements. */
-.site-shell {
-  transform: perspective(1400px) rotateY(14deg);
-  transform-origin: left center;
-  backface-visibility: hidden;
-}
-@media (max-width: 760px) {
-  .site-shell {
-    transform: perspective(1800px) rotateY(7deg);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .site-shell {
-    transform: none;
-  }
-}
-
-
-/* Keep the header and main hero title facing the viewer while the site canvas recedes. */
+/* Tilt the entire website canvas in a clearly visible left-to-right perspective. */
 @media (min-width: 761px) {
-  .topbar > *,
-  .hero-content {
-    transform: rotateY(-14deg);
+  body { perspective: 1100px; perspective-origin: left center; }
+  .site-shell {
+    transform: perspective(1100px) rotateY(24deg) scaleX(1.035) !important;
     transform-origin: left center;
+    transform-style: preserve-3d;
+    backface-visibility: hidden;
   }
 }
 @media (max-width: 760px) {
-  .topbar > *,
-  .hero-content {
-    transform: rotateY(-7deg);
+  .site-shell {
+    transform: perspective(1600px) rotateY(8deg) !important;
     transform-origin: left center;
+    backface-visibility: hidden;
   }
 }
+/* Counter-rotate only the header contents and hero title so they remain front-facing. */
+@media (min-width: 761px) {
+  .topbar > *, .hero-content { transform: rotateY(-24deg); transform-origin: left center; }
+}
+@media (max-width: 760px) {
+  .topbar > *, .hero-content { transform: rotateY(-8deg); transform-origin: left center; }
+}
+
