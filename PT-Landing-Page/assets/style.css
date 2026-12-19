@@ -710,9 +710,10 @@ body {
     animation: none !important;
   }
   .hero-content {
-    transform: rotateY(-10deg) translateZ(1px) !important;
+    transform: translateZ(80px) rotateY(-10deg) !important;
     transform-origin: center center !important;
-    transform-style: flat;
+    transform-style: flat !important;
+    backface-visibility: visible;
   }
 }
 @media (max-width: 760px) {
@@ -727,8 +728,9 @@ body {
     animation: none !important;
   }
   .hero-content {
-    transform: rotateY(-4deg) translateZ(1px) !important;
+    transform: translateZ(30px) rotateY(-4deg) !important;
     transform-origin: center center !important;
-    transform-style: flat;
+    transform-style: flat !important;
+    backface-visibility: visible;
   }
 }
