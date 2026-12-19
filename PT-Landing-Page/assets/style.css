@@ -710,3 +710,20 @@ body {
     transform: none;
   }
 }
+
+
+/* Keep the header and main hero title facing the viewer while the site canvas recedes. */
+@media (min-width: 761px) {
+  .topbar > *,
+  .hero-content {
+    transform: rotateY(-14deg);
+    transform-origin: left center;
+  }
+}
+@media (max-width: 760px) {
+  .topbar > *,
+  .hero-content {
+    transform: rotateY(-7deg);
+    transform-origin: left center;
+  }
+}
