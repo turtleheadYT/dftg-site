@@ -694,28 +694,39 @@ body {
 }
 
 
-/* Tilt the entire website canvas in a clearly visible left-to-right perspective. */
+/* Subtle left-to-right perspective for the page canvas. */
 @media (min-width: 761px) {
-  body { perspective: 1100px; perspective-origin: left center; }
+  body { perspective: 1800px; perspective-origin: left center; }
   .site-shell {
-    transform: perspective(1100px) rotateY(24deg) scaleX(1.035) !important;
+    transform: perspective(1800px) rotateY(10deg) !important;
     transform-origin: left center;
     transform-style: preserve-3d;
     backface-visibility: hidden;
   }
+  /* Keep the complete top bar facing the viewer without distorting its nav layout. */
+  .topbar {
+    transform: rotateY(-10deg) !important;
+    transform-origin: left center;
+    animation: none !important;
+  }
+  .hero-content {
+    transform: rotateY(-10deg);
+    transform-origin: left center;
+  }
 }
 @media (max-width: 760px) {
   .site-shell {
-    transform: perspective(1600px) rotateY(8deg) !important;
+    transform: perspective(1800px) rotateY(4deg) !important;
     transform-origin: left center;
     backface-visibility: hidden;
   }
+  .topbar {
+    transform: rotateY(-4deg) !important;
+    transform-origin: left center;
+    animation: none !important;
+  }
+  .hero-content {
+    transform: rotateY(-4deg);
+    transform-origin: left center;
+  }
 }
-/* Counter-rotate only the header contents and hero title so they remain front-facing. */
-@media (min-width: 761px) {
-  .topbar > *, .hero-content { transform: rotateY(-24deg); transform-origin: left center; }
-}
-@media (max-width: 760px) {
-  .topbar > *, .hero-content { transform: rotateY(-8deg); transform-origin: left center; }
-}
-
