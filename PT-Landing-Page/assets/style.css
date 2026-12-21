@@ -712,3 +712,20 @@ body {
     rotateY(var(--press-y, 0deg))
     translateX(-50%);
 }
+
+/* Hover lift: the item nearest the mouse floats about half an inch (48px)
+   off the screen. Scale + shadow gives the depth on the flat tilted sheet. */
+.liftable {
+  transition: scale .35s ease, translate .35s ease, box-shadow .35s ease,
+    text-shadow .35s ease, transform .25s ease, background-color .25s ease,
+    border-color .25s ease;
+}
+.liftable.lifted {
+  position: relative;
+  z-index: 3;
+  scale: 1.06;
+  translate: 0 -6px;
+}
+.liftable.lift-text { transform-origin: left center; }
+.lift-text.lifted { text-shadow: 0 18px 20px rgba(0,0,0,.95); }
+.lift-box.lifted { box-shadow: 0 28px 40px rgba(0,0,0,.7); }
