@@ -694,33 +694,21 @@ body {
 }
 
 
-/* Subtle left-to-right perspective for the page canvas.
-   Only the canvas layers are tilted. No ancestor of the top bar is rotated,
-   so it stays flat to the viewer without counter-rotations.
-   The `rotate` property leaves the section transition transforms untouched. */
+/* Subtle left-to-right perspective for the page canvas (the "turnable").
+   <main> is tilted as one flat sheet; the top bar is outside it and stays put.
+   At rest it hinges on the left edge. The mouse (--press-x, --press-y, set in
+   site.js) rocks it around its middle so the corner under the cursor sinks. */
 :root { --canvas-tilt: 10deg; --canvas-depth: 900px; }
 @media (max-width: 760px) {
   :root { --canvas-tilt: 4deg; --canvas-depth: 1800px; }
 }
-.site-shell > main,
-.site-shell > main > .hero {
-  perspective: var(--canvas-depth);
-  perspective-origin: left var(--eye-y, 50%);
-}
-.site-shell > main > section:not(.hero),
-.hero::before,
-.hero::after,
-.hero-content,
-.feature-cards {
-  rotate: y calc(var(--canvas-tilt) + var(--turn, 0deg));
+.site-shell > main {
   transform-origin: left center;
-}
-/* The hero copy and cards are inset, so hinge them on the page edge too. */
-@media (min-width: 761px) {
-  .hero-content { transform-origin: -7.7vw center; }
-  .feature-cards { transform-origin: -6.7vw center; }
-}
-@media (max-width: 760px) {
-  .hero-content,
-  .feature-cards { transform-origin: -7vw center; }
+  transform:
+    perspective(var(--canvas-depth))
+    rotateY(var(--canvas-tilt))
+    translateX(50%)
+    rotateX(var(--press-x, 0deg))
+    rotateY(var(--press-y, 0deg))
+    translateX(-50%);
 }
