@@ -181,9 +181,37 @@
     lifted = line;
   };
 
+  // The camera drifts toward whatever is hovered and zooms in a little.
+  const stage = document.querySelector(".site-shell > main");
+  const ZOOM = 1.04;       // 1 = no zoom
+  const ATTRACTION = 0.06; // share of the way the item is pulled to the centre
+  let focus = null;        // { item, x, y }
+
+  const look = (item, x, y) => {
+    if (!item) {
+      focus = null;
+      stage.style.translate = stage.style.scale = "";
+      return;
+    }
+    if (item === focus?.item) return;
+    focus = { item, x, y };
+    // Offsets are aimed from where the mouse first arrived, so the moving
+    // page cannot chase itself. The stage's origin is its left centre.
+    const width = stage.offsetWidth;
+    const height = stage.offsetHeight;
+    const dx = x * (1 - ZOOM) + (width / 2 - x) * ATTRACTION;
+    const dy = (y - height / 2) * (1 - ZOOM) + (height / 2 - y) * ATTRACTION;
+    stage.style.translate = `${dx}px ${dy}px`;
+    stage.style.scale = ZOOM;
+  };
+  stage.addEventListener("click", () => look(null));
+
   window.addEventListener("pointermove", event => {
     if (event.pointerType !== "mouse" || !finePointer.matches || reducedMotion.matches) return;
-    if (event.target.closest(".topbar")) return lift([]);
+    if (event.target.closest(".topbar")) {
+      look(null);
+      return lift([]);
+    }
     let best = [];
     let bestDistance = Infinity;
     for (const line of visibleLines()) {
@@ -192,7 +220,16 @@
       if (d < bestDistance) [best, bestDistance] = [line, d];
     }
     lift(best);
+
+    const card = event.target.closest(".feature-card, .project-card");
+    const hovered = card || (bestDistance <= 4 ? best[0] : null);
+    if (hovered) look(hovered, event.clientX, event.clientY);
+    // Some slack before letting go, so edges do not jitter.
+    else if (focus && Math.hypot(event.clientX - focus.x, event.clientY - focus.y) > 60) look(null);
   });
-  document.documentElement.addEventListener("mouseleave", () => lift([]));
+  document.documentElement.addEventListener("mouseleave", () => {
+    look(null);
+    lift([]);
+  });
 
 })();
