@@ -736,3 +736,8 @@ body {
   box-shadow: 0 28px 40px rgba(0,0,0,.7);
   text-shadow: none;
 }
+
+/* Camera drift and zoom toward the hovered item (set in site.js). */
+.site-shell > main {
+  transition: translate .7s cubic-bezier(.22,1,.36,1), scale .7s cubic-bezier(.22,1,.36,1);
+}
