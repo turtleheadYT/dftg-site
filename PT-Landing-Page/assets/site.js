@@ -76,4 +76,35 @@
   const year = document.querySelector("#year");
   if (year) year.textContent = new Date().getFullYear();
 
+  // The "turnable": the tilted layers follow the mouse (see style.css).
+  const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const target = { x: 0, y: 0 };
+  const current = { x: 0, y: 0 };
+  let frame = 0;
+
+  const turn = () => {
+    current.x += (target.x - current.x) * 0.08;
+    current.y += (target.y - current.y) * 0.08;
+    const settled = Math.abs(target.x - current.x) < 0.001 && Math.abs(target.y - current.y) < 0.001;
+    if (settled) Object.assign(current, target);
+    const root = document.documentElement.style;
+    root.setProperty("--turn", `${current.x * 5}deg`);
+    root.setProperty("--eye-y", `${50 + current.y * 30}%`);
+    frame = settled ? 0 : requestAnimationFrame(turn);
+  };
+
+  const aim = (x, y) => {
+    target.x = x;
+    target.y = y;
+    if (!frame) frame = requestAnimationFrame(turn);
+  };
+
+  window.addEventListener("pointermove", event => {
+    if (event.pointerType !== "mouse" || !finePointer.matches || reducedMotion.matches) return;
+    // -1 at the left/top edge, +1 at the right/bottom edge.
+    aim((event.clientX / window.innerWidth) * 2 - 1, (event.clientY / window.innerHeight) * 2 - 1);
+  });
+  document.documentElement.addEventListener("mouseleave", () => aim(0, 0));
+
 })();
