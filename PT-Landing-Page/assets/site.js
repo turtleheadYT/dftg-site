@@ -76,35 +76,43 @@
   const year = document.querySelector("#year");
   if (year) year.textContent = new Date().getFullYear();
 
-  // The "turnable": the tilted layers follow the mouse (see style.css).
+  // The "turnable": the mouse acts like a weight on the tilted page (see style.css).
   const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const MAX_PRESS = 8;     // degrees when the cursor is at an edge
+  const STIFFNESS = 0.035; // higher = snappier
+  const DAMPING = 0.82;    // higher = more wobble (keep below 1)
   const target = { x: 0, y: 0 };
-  const current = { x: 0, y: 0 };
+  const position = { x: 0, y: 0 };
+  const velocity = { x: 0, y: 0 };
   let frame = 0;
 
-  const turn = () => {
-    current.x += (target.x - current.x) * 0.08;
-    current.y += (target.y - current.y) * 0.08;
-    const settled = Math.abs(target.x - current.x) < 0.001 && Math.abs(target.y - current.y) < 0.001;
-    if (settled) Object.assign(current, target);
+  const settle = () => {
+    let moving = false;
+    for (const axis of ["x", "y"]) {
+      velocity[axis] = (velocity[axis] + (target[axis] - position[axis]) * STIFFNESS) * DAMPING;
+      position[axis] += velocity[axis];
+      if (Math.abs(velocity[axis]) > 0.0005 || Math.abs(target[axis] - position[axis]) > 0.001) moving = true;
+      else position[axis] = target[axis];
+    }
     const root = document.documentElement.style;
-    root.setProperty("--turn", `${current.x * 5}deg`);
-    root.setProperty("--eye-y", `${50 + current.y * 30}%`);
-    frame = settled ? 0 : requestAnimationFrame(turn);
+    // Negative X sinks the bottom edge; positive Y sinks the right edge.
+    root.setProperty("--press-x", `${-position.y * MAX_PRESS}deg`);
+    root.setProperty("--press-y", `${position.x * MAX_PRESS}deg`);
+    frame = moving ? requestAnimationFrame(settle) : 0;
   };
 
-  const aim = (x, y) => {
+  const press = (x, y) => {
     target.x = x;
     target.y = y;
-    if (!frame) frame = requestAnimationFrame(turn);
+    if (!frame) frame = requestAnimationFrame(settle);
   };
 
   window.addEventListener("pointermove", event => {
     if (event.pointerType !== "mouse" || !finePointer.matches || reducedMotion.matches) return;
     // -1 at the left/top edge, +1 at the right/bottom edge.
-    aim((event.clientX / window.innerWidth) * 2 - 1, (event.clientY / window.innerHeight) * 2 - 1);
+    press((event.clientX / window.innerWidth) * 2 - 1, (event.clientY / window.innerHeight) * 2 - 1);
   });
-  document.documentElement.addEventListener("mouseleave", () => aim(0, 0));
+  document.documentElement.addEventListener("mouseleave", () => press(0, 0));
 
 })();
