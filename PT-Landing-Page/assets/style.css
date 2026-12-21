@@ -705,14 +705,14 @@ body {
 .site-shell > main,
 .site-shell > main > .hero {
   perspective: var(--canvas-depth);
-  perspective-origin: left center;
+  perspective-origin: left var(--eye-y, 50%);
 }
 .site-shell > main > section:not(.hero),
 .hero::before,
 .hero::after,
 .hero-content,
 .feature-cards {
-  rotate: y var(--canvas-tilt);
+  rotate: y calc(var(--canvas-tilt) + var(--turn, 0deg));
   transform-origin: left center;
 }
 /* The hero copy and cards are inset, so hinge them on the page edge too. */
