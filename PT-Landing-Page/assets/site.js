@@ -115,4 +115,48 @@
   });
   document.documentElement.addEventListener("mouseleave", () => press(0, 0));
 
+  // Lift whatever is closest to the mouse (styles: .liftable in style.css).
+  const textItems = [...document.querySelectorAll(
+    ".eyebrow, .hero-content h1, .hero-copy, .section-kicker, .about-layout h2, .about-copy p, " +
+    ".section-heading h2, .section-heading > p, .contact-layout h2, .contact-copy p, .email-link")];
+  const boxItems = [...document.querySelectorAll(
+    ".primary-button, .secondary-button, .feature-card, .project-card")];
+  textItems.forEach(item => item.classList.add("liftable", "lift-text"));
+  boxItems.forEach(item => item.classList.add("liftable", "lift-box"));
+  let lifted = null;
+
+  // Distance from the mouse to an item (0 when over it). Text is measured
+  // by its glyphs, not by the full width of its block.
+  const distance = (item, x, y) => {
+    let box = item;
+    if (item.classList.contains("lift-text")) {
+      box = document.createRange();
+      box.selectNodeContents(item);
+    }
+    const r = box.getBoundingClientRect();
+    return Math.hypot(Math.max(r.left - x, 0, x - r.right), Math.max(r.top - y, 0, y - r.bottom));
+  };
+
+  const lift = item => {
+    if (item === lifted) return;
+    lifted?.classList.remove("lifted");
+    item?.classList.add("lifted");
+    lifted = item;
+  };
+
+  window.addEventListener("pointermove", event => {
+    if (event.pointerType !== "mouse" || !finePointer.matches || reducedMotion.matches) return;
+    if (event.target.closest(".topbar")) return lift(null);
+    let best = null;
+    let bestDistance = Infinity;
+    for (const item of [...textItems, ...boxItems]) {
+      if (!item.closest("section").classList.contains("is-active")) continue;
+      // The small head start for the lifted item stops flickering between two.
+      const d = distance(item, event.clientX, event.clientY) - (item === lifted ? 8 : 0);
+      if (d < bestDistance) [best, bestDistance] = [item, d];
+    }
+    lift(best);
+  });
+  document.documentElement.addEventListener("mouseleave", () => lift(null));
+
 })();
