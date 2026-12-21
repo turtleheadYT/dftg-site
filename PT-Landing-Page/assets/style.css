@@ -694,31 +694,30 @@ body {
 }
 
 
-/* Subtle left-to-right perspective for the page canvas. */
+/* Subtle left-to-right perspective for the page canvas.
+   Only the canvas layers are tilted. No ancestor of the top bar or hero copy
+   is rotated, so both stay flat to the viewer without counter-rotations.
+   The `rotate` property leaves the section transition transforms untouched. */
+:root { --canvas-tilt: 10deg; --canvas-depth: 900px; }
+@media (max-width: 760px) {
+  :root { --canvas-tilt: 4deg; --canvas-depth: 1800px; }
+}
+.site-shell > main,
+.site-shell > main > .hero {
+  perspective: var(--canvas-depth);
+  perspective-origin: left center;
+}
+.site-shell > main > section:not(.hero),
+.hero::before,
+.hero::after,
+.feature-cards {
+  rotate: y var(--canvas-tilt);
+  transform-origin: left center;
+}
+/* The cards are inset from the page edge, so hinge them on the page edge too. */
 @media (min-width: 761px) {
-  body { perspective: 1800px; perspective-origin: left center; }
-  .site-shell {
-    transform: perspective(1800px) rotateY(10deg) !important;
-    transform-origin: left center;
-    transform-style: preserve-3d;
-    backface-visibility: hidden;
-  }
-  /* Keep the complete top bar facing the viewer without distorting its nav layout. */
-  .topbar {
-    transform: rotateY(-10deg) !important;
-    transform-origin: left center;
-    animation: none !important;
-  }
+  .feature-cards { transform-origin: -6.7vw center; }
 }
 @media (max-width: 760px) {
-  .site-shell {
-    transform: perspective(1800px) rotateY(4deg) !important;
-    transform-origin: left center;
-    backface-visibility: hidden;
-  }
-  .topbar {
-    transform: rotateY(-4deg) !important;
-    transform-origin: left center;
-    animation: none !important;
-  }
+  .feature-cards { transform-origin: -7vw center; }
 }
