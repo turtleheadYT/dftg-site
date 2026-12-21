@@ -713,19 +713,26 @@ body {
     translateX(-50%);
 }
 
-/* Hover lift: the item nearest the mouse floats about half an inch (48px)
-   off the screen. Scale + shadow gives the depth on the flat tilted sheet. */
+/* Hover lift: the line nearest the mouse floats off the screen and grows. */
 .liftable {
-  transition: scale .35s ease, translate .35s ease, box-shadow .35s ease,
-    text-shadow .35s ease, transform .25s ease, background-color .25s ease,
+  transition: scale .3s ease, translate .3s ease, box-shadow .3s ease,
+    text-shadow .3s ease, transform .25s ease, background-color .25s ease,
     border-color .25s ease;
 }
-.liftable.lifted {
-  position: relative;
-  z-index: 3;
-  scale: 1.06;
-  translate: 0 -6px;
+.word {
+  display: inline-block;
 }
-.liftable.lift-text { transform-origin: left center; }
-.lift-text.lifted { text-shadow: 0 18px 20px rgba(0,0,0,.95); }
-.lift-box.lifted { box-shadow: 0 28px 40px rgba(0,0,0,.7); }
+.liftable.lifted {
+  scale: 1.18;
+  translate: 0 -6px;
+  text-shadow: 0 18px 20px rgba(0,0,0,.95);
+}
+.eyebrow.lifted,
+.email-link.lifted {
+  transform-origin: left center;
+}
+.primary-button.lifted,
+.secondary-button.lifted {
+  box-shadow: 0 28px 40px rgba(0,0,0,.7);
+  text-shadow: none;
+}
