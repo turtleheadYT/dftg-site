@@ -115,48 +115,84 @@
   });
   document.documentElement.addEventListener("mouseleave", () => press(0, 0));
 
-  // Lift whatever is closest to the mouse (styles: .liftable in style.css).
-  const textItems = [...document.querySelectorAll(
-    ".eyebrow, .hero-content h1, .hero-copy, .section-kicker, .about-layout h2, .about-copy p, " +
-    ".section-heading h2, .section-heading > p, .contact-layout h2, .contact-copy p, .email-link")];
-  const boxItems = [...document.querySelectorAll(
-    ".primary-button, .secondary-button, .feature-card, .project-card")];
-  textItems.forEach(item => item.classList.add("liftable", "lift-text"));
-  boxItems.forEach(item => item.classList.add("liftable", "lift-box"));
-  let lifted = null;
+  // Lift the line of text (or button) closest to the mouse (styles: .liftable).
+  // Each word gets its own span, so lines can be found however the text wraps.
+  const wordsOf = block => {
+    const walker = document.createTreeWalker(block, NodeFilter.SHOW_TEXT);
+    const nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    nodes.forEach(node => {
+      node.replaceWith(...node.textContent.split(/(\s+)/).filter(Boolean).map(part => {
+        if (!part.trim()) return document.createTextNode(part);
+        const word = document.createElement("pt-word"); // not a span, so site styles for spans skip it
+        word.className = "liftable word";
+        word.textContent = part;
+        return word;
+      }));
+    });
+    return [...block.querySelectorAll(".word")];
+  };
+  const blocks = [...document.querySelectorAll(
+    ".hero-content h1, .hero-copy, .feature-card h2, .feature-card p, .section-kicker, " +
+    ".about-layout h2, .about-copy p, .section-heading h2, .section-heading > p, " +
+    ".project-label, .project-info h3, .project-info p, .project-index, " +
+    ".contact-layout h2, .contact-copy p")].map(element => ({ element, words: wordsOf(element) }));
+  // These are flex rows or buttons, so they lift in one piece.
+  const wholes = [...document.querySelectorAll(
+    ".eyebrow, .primary-button, .secondary-button, .email-link")];
+  wholes.forEach(item => item.classList.add("liftable"));
+  let lifted = [];
 
-  // Distance from the mouse to an item (0 when over it). Text is measured
-  // by its glyphs, not by the full width of its block.
-  const distance = (item, x, y) => {
-    let box = item;
-    if (item.classList.contains("lift-text")) {
-      box = document.createRange();
-      box.selectNodeContents(item);
-    }
-    const r = box.getBoundingClientRect();
-    return Math.hypot(Math.max(r.left - x, 0, x - r.right), Math.max(r.top - y, 0, y - r.bottom));
+  // Every line in the visible section, as a list of the elements that form it.
+  const visibleLines = () => {
+    const shown = element => element.closest("section").classList.contains("is-active");
+    const lines = wholes.filter(shown).map(item => [item]);
+    blocks.filter(block => shown(block.element)).forEach(({ words }) => {
+      const rows = new Map();
+      words.forEach(word => {
+        if (!rows.has(word.offsetTop)) rows.set(word.offsetTop, []);
+        rows.get(word.offsetTop).push(word);
+      });
+      lines.push(...rows.values());
+    });
+    return lines;
   };
 
-  const lift = item => {
-    if (item === lifted) return;
-    lifted?.classList.remove("lifted");
-    item?.classList.add("lifted");
-    lifted = item;
+  // Distance from the mouse to a line (0 when over it).
+  const distance = (line, x, y) => {
+    const boxes = line.map(item => item.getBoundingClientRect());
+    const left = Math.min(...boxes.map(b => b.left));
+    const right = Math.max(...boxes.map(b => b.right));
+    const top = Math.min(...boxes.map(b => b.top));
+    const bottom = Math.max(...boxes.map(b => b.bottom));
+    return Math.hypot(Math.max(left - x, 0, x - right), Math.max(top - y, 0, y - bottom));
+  };
+
+  const lift = line => {
+    if (line[0] === lifted[0] && line.length === lifted.length) return;
+    lifted.forEach(item => item.classList.remove("lifted"));
+    line.forEach(item => {
+      // Grow every word from the start of its line, so the line moves as one.
+      if (item.classList.contains("word")) {
+        item.style.transformOrigin = `${line[0].offsetLeft - item.offsetLeft}px 50%`;
+      }
+      item.classList.add("lifted");
+    });
+    lifted = line;
   };
 
   window.addEventListener("pointermove", event => {
     if (event.pointerType !== "mouse" || !finePointer.matches || reducedMotion.matches) return;
-    if (event.target.closest(".topbar")) return lift(null);
-    let best = null;
+    if (event.target.closest(".topbar")) return lift([]);
+    let best = [];
     let bestDistance = Infinity;
-    for (const item of [...textItems, ...boxItems]) {
-      if (!item.closest("section").classList.contains("is-active")) continue;
-      // The small head start for the lifted item stops flickering between two.
-      const d = distance(item, event.clientX, event.clientY) - (item === lifted ? 8 : 0);
-      if (d < bestDistance) [best, bestDistance] = [item, d];
+    for (const line of visibleLines()) {
+      // The small head start for the lifted line stops flickering between two.
+      const d = distance(line, event.clientX, event.clientY) - (line[0] === lifted[0] ? 6 : 0);
+      if (d < bestDistance) [best, bestDistance] = [line, d];
     }
     lift(best);
   });
-  document.documentElement.addEventListener("mouseleave", () => lift(null));
+  document.documentElement.addEventListener("mouseleave", () => lift([]));
 
 })();
