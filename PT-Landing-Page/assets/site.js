@@ -79,7 +79,7 @@
   // The "turnable": the mouse acts like a weight on the tilted page (see style.css).
   const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-  const MAX_PRESS = 3.5;    // degrees when the cursor is at an edge
+  const MAX_PRESS = 1.5;    // degrees when the cursor is at an edge
   const STIFFNESS = 0.025; // higher = snappier
   const DAMPING = 0.8;     // higher = more wobble (keep below 1)
   const target = { x: 0, y: 0 };
