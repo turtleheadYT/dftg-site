@@ -695,8 +695,8 @@ body {
 
 
 /* Subtle left-to-right perspective for the page canvas.
-   Only the canvas layers are tilted. No ancestor of the top bar or hero copy
-   is rotated, so both stay flat to the viewer without counter-rotations.
+   Only the canvas layers are tilted. No ancestor of the top bar is rotated,
+   so it stays flat to the viewer without counter-rotations.
    The `rotate` property leaves the section transition transforms untouched. */
 :root { --canvas-tilt: 10deg; --canvas-depth: 900px; }
 @media (max-width: 760px) {
@@ -710,14 +710,17 @@ body {
 .site-shell > main > section:not(.hero),
 .hero::before,
 .hero::after,
+.hero-content,
 .feature-cards {
   rotate: y var(--canvas-tilt);
   transform-origin: left center;
 }
-/* The cards are inset from the page edge, so hinge them on the page edge too. */
+/* The hero copy and cards are inset, so hinge them on the page edge too. */
 @media (min-width: 761px) {
+  .hero-content { transform-origin: -7.7vw center; }
   .feature-cards { transform-origin: -6.7vw center; }
 }
 @media (max-width: 760px) {
+  .hero-content,
   .feature-cards { transform-origin: -7vw center; }
 }
