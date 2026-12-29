@@ -1,176 +1,34 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="theme-color" content="#080e19">
-<meta name="description" content="Play esPet, a small arcade game by Probably Turtle.">
-<title>esPet | Probably Turtle</title>
+<title>esPet</title>
 <style>
-:root{color-scheme:dark;font-family:system-ui,-apple-system,Segoe UI,sans-serif}
+:root{color-scheme:dark;font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
 *{box-sizing:border-box}
-body{margin:0;min-height:100svh;background:radial-gradient(ellipse at 50% 15%,#172a42,#080e19 65%);color:#f5f8ff;display:flex;justify-content:center;align-items:center;padding:20px}
-main{width:min(100%,480px);display:flex;flex-direction:column;gap:15px}
-header{display:flex;justify-content:space-between;align-items:center;padding:0 8px}
-.score{text-align:center}.score small{display:block;color:#9aabc1;font-size:11px;letter-spacing:.18em}.score strong{font-size:42px;line-height:1.2;font-variant-numeric:tabular-nums}
-.brand{text-align:center;color:#43e9ff;font-size:13px;font-weight:800;letter-spacing:.2em}.hint{color:#9aabc1;font-size:13px;text-align:center}
-.arena{position:relative;width:100%;aspect-ratio:4/5;max-height:min(68svh,600px);background:radial-gradient(ellipse at center,#172a42 0%,#080e19 75%);border:1px solid #34465e;border-radius:17px;overflow:hidden;touch-action:none}
-canvas{display:block;width:100%;height:100%;touch-action:none}
-.overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:13px;background:#020712aa;text-align:center;padding:20px}
-.overlay.hidden{display:none}.overlay h1{font-size:36px;margin:0;color:#43e9ff;letter-spacing:.12em}.overlay p{margin:0;color:#d0d9e8}
-button{border:1px solid #43536c;border-radius:11px;padding:12px 18px;font-size:14px;font-weight:800;background:#1b2a40;color:#fff;cursor:pointer}
-button:active{transform:scale(.98);background:#304866}
-.primary{background:#43e9ff;color:#07111e;border-color:#43e9ff}
-.controls{display:flex;gap:10px}.controls button{flex:1}
-footer{display:flex;justify-content:space-between;color:#8294ad;font-size:11px;letter-spacing:.08em;padding:0 5px}
-@media(min-height:800px){.arena{max-height:580px}}
+body{margin:0;min-height:100svh;display:grid;place-items:center;overflow:hidden;background:radial-gradient(ellipse at 50% 42%,#182b45 0%,#0b1422 48%,#060a12 100%);color:#eef6ff}
+.scene{position:relative;display:grid;place-items:center;width:100%;min-height:100svh}
+.bubble{position:relative;width:min(58vw,270px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 32% 25%,rgba(255,255,255,.98) 0 2%,rgba(210,244,255,.9) 7%,rgba(108,202,244,.72) 25%,rgba(62,143,211,.55) 55%,rgba(28,73,139,.72) 78%,rgba(12,35,76,.9) 100%);box-shadow:inset -18px -22px 38px rgba(4,20,57,.42),inset 12px 13px 25px rgba(255,255,255,.58),0 28px 80px rgba(34,143,255,.22),0 0 55px rgba(67,190,255,.15);animation:float 4.8s ease-in-out infinite}
+.bubble:before{content:"";position:absolute;left:19%;top:12%;width:31%;height:13%;border-radius:50%;background:rgba(255,255,255,.62);filter:blur(9px);transform:rotate(-32deg)}
+.bubble:after{content:"";position:absolute;right:15%;bottom:16%;width:20%;height:8%;border-radius:50%;background:rgba(6,30,75,.2);filter:blur(9px);transform:rotate(-35deg)}
+.face{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:clamp(25px,8vw,42px);padding-top:5px}
+.eye{width:clamp(13px,4vw,19px);height:clamp(20px,6vw,29px);border-radius:50%;background:#102d50;box-shadow:inset 2px 2px 3px rgba(255,255,255,.25);transform:translateY(-7px)}
+.smile{position:absolute;left:50%;top:56%;width:clamp(58px,19vw,84px);height:clamp(32px,10vw,44px);border:clamp(5px,1.5vw,7px) solid #102d50;border-top:0;border-left-color:transparent;border-right-color:transparent;border-radius:0 0 60% 60%;transform:translateX(-50%);filter:drop-shadow(0 2px 1px rgba(255,255,255,.18))}
+.caption{position:absolute;bottom:9vh;color:rgba(219,237,255,.55);font-size:11px;letter-spacing:.28em;text-transform:uppercase}
+@keyframes float{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-17px) rotate(3deg)}}
+@media(prefers-reduced-motion:reduce){.bubble{animation:none}}
 </style>
 </head>
 <body>
-<main>
-  <header>
-    <div class="score"><small>YOU</small><strong id="playerScore">0</strong></div>
-    <div class="brand">ESPET<div class="hint" id="status">FIRST TO 5</div></div>
-    <div class="score"><small>CPU</small><strong id="cpuScore">0</strong></div>
-  </header>
-  <section class="arena" id="arena" aria-label="Pong game arena">
-    <canvas id="game" aria-label="Game area"></canvas>
-    <div class="overlay" id="overlay">
-      <h1 id="overlayTitle">PONG</h1>
-      <p id="overlayText">A tiny game of reflexes.</p>
-      <button class="primary" id="startButton">START GAME</button>
-    </div>
-  </section>
-  <div class="hint">Drag your finger or mouse up and down to move your paddle.</div>
-  <div class="controls">
-    <button id="pauseButton">Ⅱ PAUSE</button>
-    <button id="restartButton">↻ RESTART</button>
+<main class="scene" aria-label="A floating bubble with a smiling face">
+  <div class="bubble" role="img" aria-label="A shiny blue bubble with two eyes and a smile">
+    <div class="face" aria-hidden="true"><span class="eye"></span><span class="eye"></span></div>
+    <span class="smile" aria-hidden="true"></span>
   </div>
-  <footer><span>PLAYER · CYAN</span><span>OPPONENT · PURPLE</span></footer>
+  <div class="caption">esPet</div>
 </main>
-<script>
-(() => {
-  const canvas=document.getElementById('game'), ctx=canvas.getContext('2d');
-  const arena=document.getElementById('arena'), overlay=document.getElementById('overlay');
-  const title=document.getElementById('overlayTitle'), message=document.getElementById('overlayText');
-  const startButton=document.getElementById('startButton'), pauseButton=document.getElementById('pauseButton');
-  const playerScoreEl=document.getElementById('playerScore'), cpuScoreEl=document.getElementById('cpuScore');
-  const W=400,H=500,WIN_SCORE=5;
-  let playerY=250,cpuY=250,playerScore=0,cpuScore=0;
-  let ball={x:200,y:250,vx:4,vy:2.5};
-  let state='ready',lastTime=0,raf=0;
-
-  function fitCanvas(){
-    const dpr=Math.min(window.devicePixelRatio||1,2);
-    canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);
-    ctx.setTransform(dpr,0,0,dpr,0,0);draw();
-  }
-  function updateScores(){
-    playerScoreEl.textContent=playerScore;cpuScoreEl.textContent=cpuScore;
-  }
-  function resetBall(direction){
-    ball={x:W/2,y:H/2,vx:direction*(3.8+Math.random()*.5),vy:(Math.random()-.5)*4};
-  }
-  function roundedRect(x,y,w,h,r){
-    ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill();
-  }
-  function draw(){
-    ctx.clearRect(0,0,W,H);
-    ctx.strokeStyle='rgba(160,190,220,.25)';ctx.lineWidth=2;ctx.setLineDash([8,10]);
-    ctx.beginPath();ctx.moveTo(W/2,0);ctx.lineTo(W/2,H);ctx.stroke();ctx.setLineDash([]);
-    ctx.fillStyle='rgba(255,255,255,.065)';ctx.font='bold 48px system-ui';ctx.textAlign='center';
-    ctx.fillText(playerScore,110,245);ctx.fillText(cpuScore,290,245);
-    function paddle(x,y,color){
-      ctx.save();ctx.shadowBlur=20;ctx.shadowColor=color;ctx.fillStyle=color;
-      roundedRect(x-7,y-39,14,78,7);ctx.restore();
-    }
-    paddle(25,playerY,'#43e9ff');paddle(375,cpuY,'#b77aff');
-    ctx.save();ctx.shadowBlur=22;ctx.shadowColor='#fff';ctx.fillStyle='#fff';
-    ctx.beginPath();ctx.arc(ball.x,ball.y,7,0,Math.PI*2);ctx.fill();ctx.restore();
-  }
-  function showOverlay(heading,copy,buttonText){
-    title.textContent=heading;message.textContent=copy;startButton.textContent=buttonText;
-    overlay.classList.remove('hidden');
-  }
-  function hideOverlay(){overlay.classList.add('hidden');}
-  function finish(){
-    state='over';
-    const won=playerScore>cpuScore;
-    showOverlay(won?'YOU WIN!':'CPU WINS',`Final score: ${playerScore} – ${cpuScore}`, 'PLAY AGAIN');
-    document.getElementById('status').textContent='MATCH COMPLETE';
-    pauseButton.textContent='Ⅱ PAUSE';
-  }
-  function scorePoint(scorer){
-    if(scorer==='player')playerScore++;else cpuScore++;
-    updateScores();
-    if(playerScore>=WIN_SCORE||cpuScore>=WIN_SCORE){finish();return;}
-    resetBall(scorer==='player'?-1:1);
-  }
-  function update(dt){
-    ball.x+=ball.vx*dt;ball.y+=ball.vy*dt;
-    if(ball.y<8){ball.y=8;ball.vy=Math.abs(ball.vy);}
-    if(ball.y>H-8){ball.y=H-8;ball.vy=-Math.abs(ball.vy);}
-    const cpuTarget=ball.y;
-    cpuY+=(cpuTarget-cpuY)*Math.min(.052*dt,.085);
-    cpuY=Math.max(45,Math.min(H-45,cpuY));
-    if(ball.vx<0&&ball.x<=42&&ball.x>=32&&Math.abs(ball.y-playerY)<48){
-      ball.x=42;ball.vx=Math.abs(ball.vx)*1.045;
-      ball.vy+=(ball.y-playerY)*.085;
-    }
-    if(ball.vx>0&&ball.x>=358&&ball.x<=368&&Math.abs(ball.y-cpuY)<48){
-      ball.x=358;ball.vx=-Math.abs(ball.vx)*1.025;
-      ball.vy+=(ball.y-cpuY)*.075;
-    }
-    ball.vy=Math.max(-8,Math.min(8,ball.vy));
-    if(ball.x<0){scorePoint('cpu');}
-    else if(ball.x>W){scorePoint('player');}
-  }
-  function loop(now){
-    if(state!=='playing')return;
-    const dt=Math.min((now-lastTime)/16.667,2);lastTime=now;
-    update(dt);draw();
-    if(state==='playing')raf=requestAnimationFrame(loop);
-  }
-  function startGame(){
-    cancelAnimationFrame(raf);
-    playerScore=0;cpuScore=0;playerY=cpuY=H/2;
-    updateScores();resetBall(Math.random()>.5?1:-1);
-    state='playing';document.getElementById('status').textContent='FIRST TO 5';
-    pauseButton.textContent='Ⅱ PAUSE';hideOverlay();
-    lastTime=performance.now();raf=requestAnimationFrame(loop);draw();
-  }
-  function setPlayerFromPointer(e){
-    const rect=canvas.getBoundingClientRect();
-    playerY=Math.max(45,Math.min(H-45,(e.clientY-rect.top)/rect.height*H));
-    if(state!=='playing')draw();
-  }
-  canvas.addEventListener('pointerdown',e=>{
-    if(canvas.setPointerCapture)canvas.setPointerCapture(e.pointerId);
-    setPlayerFromPointer(e);
-  });
-  canvas.addEventListener('pointermove',e=>{
-    if(e.buttons!==0||e.pointerType==='touch')setPlayerFromPointer(e);
-  });
-  startButton.addEventListener('click',()=>{
-    if(state==='paused'){
-      state='playing';hideOverlay();pauseButton.textContent='Ⅱ PAUSE';
-      lastTime=performance.now();raf=requestAnimationFrame(loop);
-    }else startGame();
-  });
-  pauseButton.addEventListener('click',()=>{
-    if(state==='playing'){
-      state='paused';cancelAnimationFrame(raf);showOverlay('PAUSED','Take your time.','RESUME');
-      pauseButton.textContent='▶ RESUME';
-    }else if(state==='paused'){
-      state='playing';hideOverlay();pauseButton.textContent='Ⅱ PAUSE';
-      lastTime=performance.now();raf=requestAnimationFrame(loop);
-    }
-  });
-  document.getElementById('restartButton').addEventListener('click',startGame);
-  window.addEventListener('resize',fitCanvas);
-  fitCanvas();updateScores();
-})();
-</script>
 </body>
 </html>
